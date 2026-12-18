@@ -1,7 +1,36 @@
-import { Link } from 'react-router-dom'
-import Input from './Input'
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import Input from "./Input"
+import { api } from "../api/api"
+import { useItemStore } from "../store/useItemStore"
+import { getErrorMessage } from "../utils/getErrorMessage"
 
 const CreateItem = () => {
+    const [error, setError] = useState("")
+    const navigate = useNavigate()
+    const getItems = useItemStore(state => state.getItems)
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setError("")
+
+        const item = {
+            title: e.target.title.value,
+            description: e.target.description.value,
+            price: Number(e.target.price.value),
+        }
+        if (e.target.imageUrl.value) item.imageUrl = e.target.imageUrl.value
+
+        try {
+            await api.sendItems(item)
+            await getItems()
+            navigate("/")
+        } catch (error) {
+            console.error(error)
+            setError(getErrorMessage(error))
+        }
+    }
+
     return (
         <div className="container">
             <div className="page-header">
@@ -9,7 +38,9 @@ const CreateItem = () => {
             </div>
 
             <div className="form-container">
-                <form id="create-item-form">
+                {error && <div className="alert alert-error active">{error}</div>}
+
+                <form id="create-item-form" onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label className="form-label">
                             Название товара <span className="required">*</span>
@@ -57,7 +88,7 @@ const CreateItem = () => {
                                 name="price"
                                 placeholder="5000"
                                 min="1"
-                                step="100"
+                                step="1"
                                 required
                             />
                             <span className="input-prefix">₽</span>
@@ -84,7 +115,7 @@ const CreateItem = () => {
                     </div>
 
                     <div className="form-actions">
-                        <Link href="/" className="btn-cancel">
+                        <Link to="/" className="btn-cancel">
                             Отмена
                         </Link>
                         <button type="submit" className="btn-submit">
