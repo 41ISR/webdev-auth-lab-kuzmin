@@ -258,6 +258,7 @@ if (???) user.email = e.target.email.value
 
 **Что нужно сделать:**
 
+
 1. Добавьте состояние `error`, получите `navigate` и функцию `getItems` из `useItemStore`.
 2. В `handleSubmit` отмените стандартную отправку формы и очистите ошибку.
 3. Соберите объект `item` из полей формы `title`, `description`, `price`, `imageUrl`. Значение `price` из формы приходит строкой, сервер ждёт число: преобразуйте.
